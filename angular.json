@@ -29,8 +29,5 @@
         }
       }
     }
-  },
-  "cli": {
-    "analytics": false
   }
 }

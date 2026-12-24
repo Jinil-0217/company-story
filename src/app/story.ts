@@ -12,7 +12,10 @@ export interface Answer {
   opens: Measure | 'checks';
 }
 
+export type Mood = 'good' | 'bad' | 'grey' | 'plain';
+
 export interface Chapter {
+  mood: Mood;
   title: string;
   period: string;
   summary: string;
@@ -66,7 +69,7 @@ export function makeChapters(story: Story): Chapter[] {
 
   // With no accounts there is no money story, so show one chapter per year
   if (!first || !last) {
-    return story.years.map((y) => ({ title: fyLabel(y.year), period: '', summary: 'No accounts in this file.', years: [y] }));
+    return story.years.map((y) => ({ title: fyLabel(y.year), period: '', summary: 'No accounts in this file.', mood: 'grey', years: [y] }));
   }
 
   // Step 1: give every year a kind, and group neighbours of the same kind
@@ -130,6 +133,33 @@ export function makeChapters(story: Story): Chapter[] {
     const start = years[0].year;
     const stop = years[years.length - 1].year;
     const period = many ? `${fyLabel(start)} to ${fyLabel(stop)}` : fyLabel(start);
-    return { title, period, summary, years };
+    const bad = kind === 'loss' || kind === 'decline' || (kind === 'start' && first.profit < 0);
+    const mood: Mood = kind === 'gap' || kind === 'waiting' ? 'grey' : bad ? 'bad' : 'good';
+    return { title, period, summary, mood, years };
   });
+}
+
+// Turns each data problem into something a reader can go and ask for
+export function questionsToAsk(story: Story): string[] {
+  return story.issues.flatMap((issue) => {
+    const years = issue.years.map(fyLabel).join(', ');
+    if (issue.key === 'no-accounts') return [`Ask for the accounts for ${years}, or why they are not filed.`];
+    if (issue.key === 'no-returns') return [`Check the official record for annual returns for ${years}.`];
+    if (issue.key.startsWith('unit-')) return [`Confirm the unit used in the ${years} accounts against the signed copy.`];
+    if (issue.key.startsWith('revised-')) return [`Ask why the ${years} accounts were filed again.`];
+    if (issue.key.startsWith('loan-')) return [`Confirm the loan repayment date (${years}) and that the loan record is closed.`];
+    if (issue.key.startsWith('clash-')) return [`Check which of the two ${years} records with the same ID is correct.`];
+    if (issue.key === 'skipped') return ['Get a complete file. Some records could not be read.'];
+    return []; // a repeated filing needs no follow-up
+  });
+}
+
+// Plain text that can be pasted into an email or WhatsApp
+export function summaryText(story: Story): string {
+  const lines = [story.company, ''];
+  for (const item of healthCheck(story)) lines.push(`${item.question} ${item.answer}. ${item.detail}`);
+  const questions = questionsToAsk(story);
+  if (questions.length) lines.push('', 'What to ask next:', ...questions.map((q, i) => `${i + 1}. ${q}`));
+  lines.push('', 'Based only on the filings in this file. Not an audit.');
+  return lines.join('\n');
 }

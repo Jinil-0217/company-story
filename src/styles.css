@@ -115,3 +115,37 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
 /* checks panel */
 dialog { width: min(640px, calc(100% - 24px)); max-height: 85vh; border: 0; border-radius: 16px; padding: 16px; background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: #17263a99; }
+
+/* background follows the story */
+body, .stage { transition: background-color .7s; }
+body[data-mood='good'] { --paper: #e9f5ee; }
+body[data-mood='bad'] { --paper: #fbebe9; }
+body[data-mood='grey'] { --paper: #e8e8ec; }
+
+/* motion */
+.value { transform-box: fill-box; transform-origin: bottom; animation: grow .7s ease-out; transition: y .5s, height .5s, fill .3s; }
+.value.loss { transform-origin: top; }
+@keyframes grow { from { transform: scaleY(0); } }
+.answer { transition: transform .2s, box-shadow .2s; animation: rise .5s ease-out backwards; }
+.answer:nth-child(2) { animation-delay: .08s; }
+.answer:nth-child(3) { animation-delay: .16s; }
+.answer:nth-child(4) { animation-delay: .24s; }
+.answer:hover { transform: translateY(-3px); box-shadow: 0 8px 18px -12px #17263a66; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@supports (animation-timeline: view()) {
+  .chapter { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* first screen numbers and next steps */
+.headline { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 12px; color: var(--muted); }
+.headline p { margin: 0; }
+.headline strong { display: block; font-size: clamp(24px, 7vw, 36px); color: var(--ink); line-height: 1.2; }
+.task { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.task input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent); }
+.task input:checked + span { text-decoration: line-through; color: var(--muted); }
+.next .button { margin: 16px 0 4px; }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+textarea { width: 100%; font: inherit; font-size: 14px; }

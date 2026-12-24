@@ -4,12 +4,13 @@ import { Health } from './health';
 import { StoryView } from './story-view';
 import { Measure } from './story';
 import { DataChecks } from './data-checks';
+import { Actions } from './actions';
 
 const MAX_FILE_BYTES = 2_000_000;
 
 @Component({
   selector: 'app-root',
-  imports: [Health, StoryView, DataChecks],
+  imports: [Health, StoryView, DataChecks, Actions],
   template: `
     <header>
       <p class="brand">Company story</p>
@@ -29,6 +30,7 @@ const MAX_FILE_BYTES = 2_000_000;
       } @else if (story(); as story) {
         <app-health [story]="story" (ask)="answer($event)" />
         <app-story [story]="story" [(measure)]="measure" (showIssue)="openChecks($event)" />
+        <app-actions [story]="story" />
         <button type="button" class="button" (click)="openChecks()">What we fixed or could not verify</button>
       } @else {
         <p class="card">Loading the filings…</p>
