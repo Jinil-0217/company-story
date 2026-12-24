@@ -380,3 +380,50 @@ footer, :root[data-theme='dark'] footer { background: #0c0c0d; color: #c9c9cc; b
 .insights .card { padding-bottom: 8px; }
 .book { margin-top: 20px; }
 .spread .chart { justify-content: flex-start; }
+
+/* ---- light mode modelled on the filesure.in home page (dark mode is unchanged) ---- */
+:root:not([data-theme='dark']) {
+  --paper: #ffffff;
+  --accent: #96479f;
+  --orchid: #a961b8;
+}
+body { position: relative; }
+/* soft colour wash and plus-sign grid behind the top of the page */
+:root:not([data-theme='dark']) body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0; left: 0; right: 0;
+  height: 760px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M13 20h14M20 13v14' stroke='%23a961b8' stroke-opacity='.16'/%3E%3C/svg%3E"),
+    radial-gradient(42% 46% at 82% 18%, #a961b83d, transparent 70%),
+    radial-gradient(34% 34% at 92% 46%, #ffb4643d, transparent 70%),
+    radial-gradient(40% 50% at 4% 30%, #a961b81f, transparent 70%);
+  -webkit-mask-image: linear-gradient(#000 65%, transparent);
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+:root:not([data-theme='dark']) header { background: #fff; box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax); }
+:root:not([data-theme='dark']) header label.button { color: var(--accent); border-color: var(--orchid); }
+
+/* centred opening */
+.start { display: flex; margin: 24px auto 0; border-radius: 999px; padding: 12px 26px; }
+.replay { text-align: center; }
+.replay h1 { margin-inline: auto; }
+.figures { justify-content: center; }
+.happened { margin-inline: auto; }
+.tick { text-align: center; }
+
+/* white cards with a soft shadow, and rounded chips */
+:root:not([data-theme='dark']) :is(.answers, .page, .spread .chart, .next) {
+  background: #fff;
+  box-shadow: 0 10px 30px -18px #1928394d;
+}
+:root:not([data-theme='dark']) .answers { gap: 1px; background: var(--line); }
+:root:not([data-theme='dark']) .answer { background: #fff; }
+:root:not([data-theme='dark']) .next .task { border-color: var(--line); }
+.chips button, .chapterbar button { border-radius: 999px; }
+:root:not([data-theme='dark']) :is(.chips, .chapterbar, .tabs) button[aria-pressed='true'] { background: var(--orchid); border-color: var(--orchid); color: #fff; }
+/* header rule runs the full width */
+header { position: relative; border-bottom: 0; }
+header::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; height: 1px; background: var(--line); }
