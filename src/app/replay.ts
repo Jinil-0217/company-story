@@ -1,11 +1,9 @@
-import { Component, computed, DestroyRef, effect, inject, input, model, signal, untracked } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { fyLabel, shortFy, Story } from './clean-filings';
 import { makeChapters } from './story';
 import { CountUp } from './count-up';
 
-const STEP = 1600; // milliseconds per year while playing
-
-// The opening screen: replay the company's life, or tap any year
+// The opening screen: tap any year of the company's life
 @Component({
   selector: 'app-replay',
   imports: [CountUp],
@@ -49,10 +47,7 @@ const STEP = 1600; // milliseconds per year while playing
         </div>
       </div>
 
-      <div class="controls">
-        <button type="button" class="play" (click)="togglePlay()">{{ playing() ? 'Pause' : 'Play the story' }}</button>
-        <p>The line is revenue. Tap a year to see it.</p>
-      </div>
+      <p class="hint">The line is revenue. Tap a year to see it.</p>
     </section>
   `,
 })
@@ -61,8 +56,6 @@ export class Replay {
   label = fyLabel;
   short = shortFy;
   abs = Math.abs;
-  playing = signal(false);
-  private timer: ReturnType<typeof setInterval> | undefined;
 
   points = computed(() => {
     const story = this.story();
@@ -92,41 +85,7 @@ export class Replay {
   year = model.required<number>();
   current = computed(() => this.points().find((p) => p.year === this.year()));
 
-  constructor() {
-    // stop playing when another file is opened or the page part is removed
-    effect(() => {
-      this.story();
-      untracked(() => this.stop());
-    });
-    inject(DestroyRef).onDestroy(() => this.stop());
-  }
-
   choose(year: number) {
-    this.stop();
     this.year.set(year);
-  }
-
-  togglePlay() {
-    if (this.playing()) {
-      this.stop();
-      return;
-    }
-    const years = this.points().map((p) => p.year);
-    const last = years.length - 1;
-    let index = years.indexOf(this.year());
-    if (index >= last - 1) {
-      index = 0;
-      this.year.set(years[0]);
-    }
-    this.playing.set(true);
-    this.timer = setInterval(() => {
-      if (index >= last || this.year() !== years[index]) this.stop();
-      else this.year.set(years[++index]);
-    }, STEP);
-  }
-
-  private stop() {
-    clearInterval(this.timer);
-    this.playing.set(false);
   }
 }

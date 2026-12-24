@@ -55,7 +55,7 @@ git push
 | `src/app/clean-filings.ts` | Reads, cleans and checks the data |
 | `src/app/app.ts` | Loads the file and connects the parts |
 | `src/app/story.ts` | Rules for the health answers and chapters |
-| `src/app/replay.ts` | Opening screen: play or tap through the years |
+| `src/app/replay.ts` | Opening screen: tap through the years |
 | `src/app/health.ts` | Four quick answers |
 | `src/app/insights.ts` | ₹100 picture and filing record |
 | `src/app/tour.ts` | Guided walk-through with captions and voice |

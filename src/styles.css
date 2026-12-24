@@ -336,3 +336,13 @@ footer { background: #0b0e14; color: #c3cad6; box-shadow: 0 0 0 100vmax #0b0e14;
 .voicebar button[aria-pressed='true'], .caption .voicebar button[aria-pressed='true'] { background: var(--orchid); border-color: var(--orchid); color: #fff; }
 .voicebar select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
 footer, :root[data-theme='dark'] footer { background: #0c0c0d; color: #c9c9cc; box-shadow: 0 0 0 100vmax #0c0c0d; }
+
+/* clear edges, so boxes never melt into the page */
+:root { --edge: #cfd1d8; }
+:root[data-theme='dark'] { --edge: #5a5a5a; --surface: #1d1d1d; --soft: #1d1d1d; --line: #404040; --warn-bg: #27221a; --warn-line: #6b5c42; }
+.chart, .answers, .next, dialog, .caption { border: 1.5px solid var(--edge); }
+.caption { border-top: 4px solid var(--orchid); }
+.chapter { border-top: 2px solid transparent; border-right: 2px solid transparent; border-bottom: 2px solid transparent; }
+.chapter.active { border-top-color: var(--mood); border-right-color: var(--mood); border-bottom-color: var(--mood); border-left-color: var(--mood); }
+.hint { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.flag { border: 1.5px solid var(--warn); background: var(--surface); }

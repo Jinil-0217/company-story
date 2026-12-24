@@ -20,7 +20,7 @@ const MAX_CHAPTERS = 8;
     <section class="story" id="story">
       @if (story().accounts.length) {
         <div class="stage">
-          <app-chart [story]="story()" [highlight]="highlight()" [year]="year()" [(measure)]="measure" (pick)="goToYear($event)" />
+          <app-chart [story]="story()" [highlight]="highlight()" [(measure)]="measure" (pick)="goToYear($event)" />
         </div>
       }
 
