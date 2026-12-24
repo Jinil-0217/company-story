@@ -290,3 +290,10 @@ footer { background: #0b0e14; color: #c3cad6; box-shadow: 0 0 0 100vmax #0b0e14;
 :root[data-theme='dark'] .caption { background: #f3f5f9; color: #0b0e14; }
 :root[data-theme='dark'] .caption .muted { color: #4a5468; }
 :root[data-theme='dark'] .caption button { color: #0b0e14; border-color: #0b0e1455; }
+
+/* tour voice controls */
+.voicebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 13px; }
+.voicebar button { min-height: 36px; padding: 4px 10px; }
+.voicebar button[aria-pressed='true'] { background: #ffc933; color: #111216; border-color: #ffc933; }
+.voicebar label { display: flex; align-items: center; gap: 6px; }
+.voicebar select { min-height: 36px; max-width: 190px; font: inherit; }
