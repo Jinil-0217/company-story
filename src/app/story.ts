@@ -177,3 +177,53 @@ export function filingRecord(story: Story) {
     annualReturn: y.events.some((e) => e.form === 'Annual return'),
   }));
 }
+
+export interface TourStep {
+  target: 'top' | 'filings' | 'next'; // which part of the page to show
+  year: number | null; // the year to select, if any
+  text: string;
+}
+
+// The guided tour: an opening, one step per year, then what to check
+export function tourSteps(story: Story): TourStep[] {
+  const events = (y: Year) => y.events.filter((e) => e.form !== 'Annual return').map((e) => e.text);
+  const steps: TourStep[] = [{
+    target: 'top', year: story.years[0]?.year ?? null,
+    text: `This is the story of ${story.company}, told from its filings.`,
+  }];
+
+  let previous: number | null = null;
+  for (const y of story.years) {
+    const a = y.accounts;
+    const parts = [`${fyLabel(y.year)}.`];
+    if (a) {
+      parts.push(`Revenue was ${formatMoney(a.revenue)}, with a ${a.profit < 0 ? 'loss' : 'profit'} of ${formatMoney(Math.abs(a.profit))}.`);
+      if (previous !== null && previous > 0) {
+        const change = Math.round(((a.revenue - previous) / previous) * 100);
+        parts.push(`Revenue ${change >= 0 ? 'rose' : 'fell'} ${Math.abs(change)}% from the last accounts.`);
+      }
+      if (a.assumed) parts.push('This figure is our assumption, so please confirm it.');
+      previous = a.revenue;
+    } else {
+      parts.push('There are no accounts for this year in the file.');
+    }
+    parts.push(...events(y));
+    steps.push({ target: 'top', year: y.year, text: parts.join(' ') });
+  }
+
+  const record = filingRecord(story);
+  const noAccounts = record.filter((r) => !r.accounts).length;
+  const noReturns = record.filter((r) => !r.annualReturn).length;
+  steps.push({
+    target: 'filings', year: story.accounts.at(-1)?.year ?? null,
+    text: `In this file, ${noAccounts} of ${record.length} years have no accounts, and ${noReturns} have no annual return.`,
+  });
+  const questions = questionsToAsk(story).length;
+  steps.push({
+    target: 'next', year: null,
+    text: questions
+      ? `Before relying on these numbers, there are ${questions} things to ask about. They are listed here.`
+      : 'Our checks raised no follow-up questions. This is still not an audit.',
+  });
+  return steps;
+}

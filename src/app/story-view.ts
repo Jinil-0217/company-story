@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, inject, input, linkedSignal, model, output } from '@angular/core';
-import { formatDate, formatMoney, fyLabel, Story, Year } from './clean-filings';
+import { formatDate, Story, Year } from './clean-filings';
 import { Chapter, makeChapters, Measure } from './story';
 import { Chart } from './chart';
 
@@ -20,7 +20,7 @@ const MAX_CHAPTERS = 8;
     <section class="story" id="story">
       @if (story().accounts.length) {
         <div class="stage">
-          <app-chart [story]="story()" [highlight]="highlight()" [(measure)]="measure" (pick)="goToYear($event)" />
+          <app-chart [story]="story()" [highlight]="highlight()" [year]="year()" [(measure)]="measure" (pick)="goToYear($event)" />
         </div>
       }
 
@@ -33,16 +33,6 @@ const MAX_CHAPTERS = 8;
             <p class="period">{{ chapter.period }}</p>
             <h2>{{ chapter.title }}</h2>
             <p class="lead">{{ chapter.summary }}</p>
-
-            @for (item of chapter.years; track item.year) {
-              @if (item.accounts; as a) {
-                <p class="money" [class.chosen]="picked() === item.year">
-                  <span>{{ label(item.year) }}</span>
-                  <span>Revenue <strong>{{ money(a.revenue) }}</strong></span>
-                  <span [class.loss-text]="a.profit < 0">{{ a.profit < 0 ? 'Loss' : 'Profit' }} <strong>{{ money(abs(a.profit)) }}</strong></span>
-                </p>
-              }
-            }
 
             <ul>
               @for (event of events(chapter); track $index) {
@@ -70,13 +60,11 @@ export class StoryView {
 
   private page = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  money = formatMoney;
-  label = fyLabel;
   date = formatDate;
-  abs = Math.abs;
 
-  // the year tapped on the chart, if any
-  picked = linkedSignal<number | null>(() => (this.story() ? null : 0));
+  year = model.required<number>();
+  // true after a tap on the chart, until the reader scrolls
+  locked = linkedSignal<boolean>(() => this.story() === null);
 
   private chapters = computed(() => makeChapters(this.story()));
 
@@ -90,12 +78,11 @@ export class StoryView {
 
   // a tapped year is highlighted alone; while scrolling, the whole chapter is
   highlight = computed(() => {
-    const year = this.picked();
-    return year === null ? this.activeYears() : [year];
+    return this.locked() ? [this.year()] : this.activeYears();
   });
 
   release() {
-    this.picked.set(null);
+    this.locked.set(false);
   }
 
   events(chapter: Chapter) {
@@ -106,7 +93,7 @@ export class StoryView {
   // The active chapter is the last one whose top has reached the reading line,
   // which sits just below where a tapped chapter comes to rest
   onScroll() {
-    if (this.picked() !== null) return; // keep the tapped year while the page moves to it
+    if (this.locked()) return; // keep the tapped year while the page moves to it
     let current = 0;
     this.articles().forEach((article, index) => {
       const line = parseFloat(getComputedStyle(article).scrollMarginTop) + 40;
@@ -118,7 +105,8 @@ export class StoryView {
   goToYear(year: number) {
     const has = (chapter: Chapter) => chapter.years.some((y) => y.year === year);
     if (!this.visible().some(has)) this.showAll.set(true);
-    this.picked.set(year);
+    this.year.set(year);
+    this.locked.set(true);
     setTimeout(() => {
       const index = this.visible().findIndex(has);
       this.active.set(index);

@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { fyLabel, shortFy, Story } from './clean-filings';
 import { filingRecord, keptPer100 } from './story';
 
@@ -7,12 +7,13 @@ import { filingRecord, keptPer100 } from './story';
   selector: 'app-insights',
   template: `
     <div class="insights">
-      @if (current(); as now) {
+      @if (story().accounts.length) {
+        @if (current(); as now) {
         <section class="card">
           <h2>Out of every ₹100 earned</h2>
           <div class="chips">
-            @for (a of story().accounts; track a.year; let i = $index) {
-              <button type="button" [attr.aria-pressed]="index() === i" (click)="index.set(i)">{{ short(a.year) }}</button>
+            @for (a of story().accounts; track a.year) {
+              <button type="button" [attr.aria-pressed]="year() === a.year" (click)="year.set(a.year)">{{ short(a.year) }}</button>
             }
           </div>
           <div class="hundred" aria-hidden="true">
@@ -23,6 +24,7 @@ import { filingRecord, keptPer100 } from './story';
           <p class="answerline">{{ now.text }}</p>
           <p class="muted">{{ now.note }}</p>
         </section>
+        }
       }
 
       <section class="card">
@@ -55,18 +57,18 @@ export class Insights {
   short = shortFy;
   round = Math.round;
 
-  // starts on the latest year with accounts
-  index = linkedSignal<number>(() => this.story().accounts.length - 1);
+  year = model.required<number>();
   record = computed(() => filingRecord(this.story()));
 
   current = computed(() => {
-    const a = this.story().accounts[this.index()];
-    if (!a) return null;
+    const a = this.story().accounts.find((item) => item.year === this.year());
+    const label = fyLabel(this.year());
+    if (!a) return { kept: null, text: 'No accounts for this year.', note: label + '. Pick another year.' };
     const kept = keptPer100(a.revenue, a.profit);
     const text = kept === null
       ? 'No revenue, so this cannot be shown.'
       : kept >= 0 ? `₹${kept} was kept as profit.` : `It spent ₹${-kept} more than it earned.`;
-    const note = fyLabel(a.year) + (a.assumed ? '. Based on an assumed figure.' : '.');
+    const note = label + (a.assumed ? '. Based on an assumed figure.' : '.');
     return { kept, text, note };
   });
 }

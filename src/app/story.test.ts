@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanFilings, shortFy } from './clean-filings';
-import { filingRecord, healthCheck, keptPer100, makeChapters, questionsToAsk, summaryText } from './story';
+import { filingRecord, healthCheck, keptPer100, makeChapters, questionsToAsk, summaryText, tourSteps } from './story';
 
 function load(text: string) {
   const result = cleanFilings(text, new Date('2026-12-24'));
@@ -55,4 +55,11 @@ test('records which filings are present', () => {
 test('short year labels show both halves', () => {
   assert.equal(shortFy(2024), '24-25');
   assert.equal(shortFy(1999), '99-00');
+});
+
+test('builds a tour with one step for each year', () => {
+  const steps = tourSteps(story);
+  assert.equal(steps.length, story.years.length + 3);
+  assert.match(steps[4].text, /FY 2019-20\. Revenue was ₹198\.3 lakh, with a loss of ₹22\.6 lakh/);
+  assert.match(steps[5].text, /no accounts/);
 });

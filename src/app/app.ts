@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, linkedSignal, signal, viewChild } from '@angular/core';
 import { cleanFilings, Story } from './clean-filings';
 import { Health } from './health';
 import { StoryView } from './story-view';
@@ -6,6 +6,7 @@ import { Measure } from './story';
 import { DataChecks } from './data-checks';
 import { Actions } from './actions';
 import { Insights } from './insights';
+import { Tour } from './tour';
 import { Replay } from './replay';
 import { ThemeToggle } from './theme-toggle';
 
@@ -13,7 +14,7 @@ const MAX_FILE_BYTES = 2_000_000;
 
 @Component({
   selector: 'app-root',
-  imports: [Health, StoryView, DataChecks, Actions, Replay, ThemeToggle, Insights],
+  imports: [Health, StoryView, DataChecks, Actions, Replay, ThemeToggle, Insights, Tour],
   template: `
     <header>
       <p class="brand">Company story</p>
@@ -34,10 +35,11 @@ const MAX_FILE_BYTES = 2_000_000;
           <button type="button" class="button" (click)="loadSample()">Back to the sample company</button>
         </section>
       } @else if (story(); as story) {
-        <app-replay [story]="story" />
+        <app-tour [story]="story" [(year)]="year" />
+        <app-replay [story]="story" [(year)]="year" />
         <app-health [story]="story" (ask)="answer($event)" />
-        <app-insights [story]="story" />
-        <app-story [story]="story" [(measure)]="measure" (showIssue)="openChecks($event)" />
+        <app-insights [story]="story" [(year)]="year" />
+        <app-story [story]="story" [(measure)]="measure" [(year)]="year" (showIssue)="openChecks($event)" />
         <app-actions [story]="story" />
         <button type="button" class="button" (click)="openChecks()">What we fixed or could not verify</button>
       } @else {
@@ -76,6 +78,12 @@ export class App {
   error = computed(() => {
     const result = this.result();
     return this.readError() || (result && !result.ok ? result.message : '');
+  });
+
+  // The one selected year, shared by every part of the page. Starts on the latest accounts.
+  year = linkedSignal<number>(() => {
+    const story = this.story();
+    return story?.accounts.at(-1)?.year ?? story?.years[0]?.year ?? 0;
   });
 
   constructor() {

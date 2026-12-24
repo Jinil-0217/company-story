@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { fyLabel, shortFy, Story } from './clean-filings';
 import { makeChapters } from './story';
 import { CountUp } from './count-up';
@@ -37,9 +37,9 @@ const STEP = 1600; // milliseconds per year while playing
               <path [attr.d]="path" />
             }
           </svg>
-          @for (point of points(); track point.year; let i = $index) {
+          @for (point of points(); track point.year) {
             <button type="button" class="yearpick" [attr.data-mood]="point.mood"
-                    [attr.aria-pressed]="index() === i" [attr.aria-label]="label(point.year)" (click)="choose(i)">
+                    [attr.aria-pressed]="year() === point.year" [attr.aria-label]="label(point.year)" (click)="choose(point.year)">
               @if (point.height !== null) {
                 <span class="dot" [style.bottom.%]="point.height"></span>
               }
@@ -89,13 +89,8 @@ export class Replay {
     return runs.filter((run) => run.length > 1).map((run) => 'M' + run.join(' L'));
   });
 
-  // Starts on the latest year that has accounts
-  index = linkedSignal<number>(() => {
-    const years = this.story().years;
-    for (let i = years.length - 1; i >= 0; i--) if (years[i].accounts) return i;
-    return 0;
-  });
-  current = computed(() => this.points()[this.index()]);
+  year = model.required<number>();
+  current = computed(() => this.points().find((p) => p.year === this.year()));
 
   constructor() {
     // stop playing when another file is opened or the page part is removed
@@ -106,9 +101,9 @@ export class Replay {
     inject(DestroyRef).onDestroy(() => this.stop());
   }
 
-  choose(i: number) {
+  choose(year: number) {
     this.stop();
-    this.index.set(i);
+    this.year.set(year);
   }
 
   togglePlay() {
@@ -116,12 +111,17 @@ export class Replay {
       this.stop();
       return;
     }
-    const last = this.points().length - 1;
-    if (this.index() >= last - 1) this.index.set(0);
+    const years = this.points().map((p) => p.year);
+    const last = years.length - 1;
+    let index = years.indexOf(this.year());
+    if (index >= last - 1) {
+      index = 0;
+      this.year.set(years[0]);
+    }
     this.playing.set(true);
     this.timer = setInterval(() => {
-      if (this.index() >= last) this.stop();
-      else this.index.set(this.index() + 1);
+      if (index >= last || this.year() !== years[index]) this.stop();
+      else this.year.set(years[++index]);
     }, STEP);
   }
 

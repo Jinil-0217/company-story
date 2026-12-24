@@ -25,6 +25,7 @@ const HEIGHT = 120;
             <g class="bar" role="button" tabindex="0"
                [attr.aria-label]="bar.description"
                [class.selected]="highlight().includes(bar.year)"
+               [class.chosen]="year() === bar.year"
                (click)="pick.emit(bar.year)" (keydown.enter)="pick.emit(bar.year)">
               <rect class="hit" [attr.x]="bar.x + '%'" y="0" [attr.width]="slot() + '%'" [attr.height]="height" />
               @if (bar.value === null) {
@@ -37,7 +38,7 @@ const HEIGHT = 120;
                   {{ bar.text }}
                 </text>
               }
-              @if (highlight().includes(bar.year)) {
+              @if (year() === bar.year) {
                 <rect class="pill" [attr.x]="bar.x + slot() * 0.08 + '%'" [attr.width]="slot() * 0.84 + '%'"
                       [attr.y]="height - 20" height="19" rx="6" />
               }
@@ -53,6 +54,7 @@ const HEIGHT = 120;
 export class Chart {
   story = input.required<Story>();
   highlight = input<number[]>([]);
+  year = input<number>(0);
   pick = output<number>();
 
   options: Measure[] = ['Revenue', 'Profit', 'Margin'];
