@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanFilings } from './clean-filings';
+import { cleanFilings, shortFy } from './clean-filings';
 import { filingRecord, healthCheck, keptPer100, makeChapters, questionsToAsk, summaryText } from './story';
 
 function load(text: string) {
@@ -50,4 +50,9 @@ test('records which filings are present', () => {
   const record = filingRecord(story);
   assert.equal(record.filter((r) => !r.accounts).length, 2);
   assert.equal(record.filter((r) => r.annualReturn).length, 3);
+});
+
+test('short year labels show both halves', () => {
+  assert.equal(shortFy(2024), '24-25');
+  assert.equal(shortFy(1999), '99-00');
 });

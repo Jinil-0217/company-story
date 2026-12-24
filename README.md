@@ -10,7 +10,7 @@ Unzip the folder, open a terminal inside `story`, then run:
 ```bash
 node -v          # should print v22.something
 npm install      # downloads Angular, takes a few minutes
-npm test         # 13 tests should pass
+npm test         # 14 tests should pass
 npm start        # open http://localhost:4200
 ```
 

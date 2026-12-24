@@ -1,5 +1,5 @@
 import { Component, computed, input, model, output } from '@angular/core';
-import { formatMoney, fyLabel, Story } from './clean-filings';
+import { formatMoney, fyLabel, shortFy, Story } from './clean-filings';
 import { Measure } from './story';
 
 const TOP = 24;
@@ -19,7 +19,7 @@ const HEIGHT = 120;
       <p class="muted">{{ measure() === 'Margin' ? 'Profit as % of revenue' : measure() + ', ₹ lakh' }}</p>
 
       <div class="scroll">
-        <svg width="100%" [attr.height]="height" [style.min-width.px]="bars().length * 30">
+        <svg width="100%" [attr.height]="height" [style.min-width.px]="bars().length * 32">
           <line x1="0" x2="100%" [attr.y1]="zero()" [attr.y2]="zero()" class="axis" />
           @for (bar of bars(); track bar.year) {
             <g class="bar" role="button" tabindex="0"
@@ -46,7 +46,7 @@ const HEIGHT = 120;
           }
         </svg>
       </div>
-      <p class="muted note">Dashed bar: assumed. ’19 means FY 2019-20.</p>
+      <p class="muted note">Dashed bar: assumed. Labels are financial years.</p>
     </div>
   `,
 })
@@ -98,7 +98,7 @@ export class Chart {
         top: (point.value ?? 0) < 0 ? this.zero() : this.zero() - size,
         size,
         text,
-        short: `’${String(point.year % 100).padStart(2, '0')}`,
+        short: shortFy(point.year),
         description: `${fyLabel(point.year)}: ${spoken}`,
       };
     }),

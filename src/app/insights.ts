@@ -1,5 +1,5 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
-import { fyLabel, Story } from './clean-filings';
+import { fyLabel, shortFy, Story } from './clean-filings';
 import { filingRecord, keptPer100 } from './story';
 
 // Two pictures: what was kept from each ₹100, and which filings are missing
@@ -12,7 +12,7 @@ import { filingRecord, keptPer100 } from './story';
           <h2>Out of every ₹100 earned</h2>
           <div class="chips">
             @for (a of story().accounts; track a.year; let i = $index) {
-              <button type="button" [attr.aria-pressed]="index() === i" (click)="index.set(i)">’{{ short(a.year) }}</button>
+              <button type="button" [attr.aria-pressed]="index() === i" (click)="index.set(i)">{{ short(a.year) }}</button>
             }
           </div>
           <div class="hundred" aria-hidden="true">
@@ -30,7 +30,7 @@ import { filingRecord, keptPer100 } from './story';
         <div class="scroll">
           <div class="record" [style.grid-template-columns]="'64px repeat(' + record().length + ', minmax(18px, 1fr))'">
             <span></span>
-            @for (r of record(); track r.year) { <span class="head">’{{ short(r.year) }}</span> }
+            @for (r of record(); track r.year) { <span class="head">{{ short(r.year) }}</span> }
             <span>Accounts</span>
             @for (r of record(); track r.year) {
               <span class="cell" [class.filed]="r.accounts" role="img"
@@ -52,6 +52,7 @@ export class Insights {
   story = input.required<Story>();
   squares = Array.from({ length: 100 }, (_, i) => i);
   label = fyLabel;
+  short = shortFy;
   round = Math.round;
 
   // starts on the latest year with accounts
@@ -68,8 +69,4 @@ export class Insights {
     const note = fyLabel(a.year) + (a.assumed ? '. Based on an assumed figure.' : '.');
     return { kept, text, note };
   });
-
-  short(year: number) {
-    return String(year % 100).padStart(2, '0');
-  }
 }

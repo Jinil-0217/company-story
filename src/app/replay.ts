@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
-import { fyLabel, Story } from './clean-filings';
+import { fyLabel, shortFy, Story } from './clean-filings';
 import { makeChapters } from './story';
 import { CountUp } from './count-up';
 
@@ -31,7 +31,7 @@ const STEP = 1600; // milliseconds per year while playing
       }
 
       <div class="trackscroll">
-        <div class="track" [style.min-width.px]="points().length * 30">
+        <div class="track" [style.min-width.px]="points().length * 32">
           <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
             @for (path of lines(); track $index) {
               <path [attr.d]="path" />
@@ -43,7 +43,7 @@ const STEP = 1600; // milliseconds per year while playing
               @if (point.height !== null) {
                 <span class="dot" [style.bottom.%]="point.height"></span>
               }
-              <span class="tick">’{{ short(point.year) }}</span>
+              <span class="tick">{{ short(point.year) }}</span>
             </button>
           }
         </div>
@@ -59,6 +59,7 @@ const STEP = 1600; // milliseconds per year while playing
 export class Replay {
   story = input.required<Story>();
   label = fyLabel;
+  short = shortFy;
   abs = Math.abs;
   playing = signal(false);
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -103,10 +104,6 @@ export class Replay {
       untracked(() => this.stop());
     });
     inject(DestroyRef).onDestroy(() => this.stop());
-  }
-
-  short(year: number) {
-    return String(year % 100).padStart(2, '0');
   }
 
   choose(i: number) {

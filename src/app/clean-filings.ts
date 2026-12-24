@@ -58,6 +58,12 @@ export function fyLabel(year: number): string {
   return `FY ${year}-${String((year + 1) % 100).padStart(2, '0')}`;
 }
 
+// Short label showing both halves, so 2024 is not mistaken for "FY24" (which means 2023-24)
+export function shortFy(year: number): string {
+  const two = (n: number) => String(n % 100).padStart(2, '0');
+  return `${two(year)}-${two(year + 1)}`;
+}
+
 export function formatMoney(lakhs: number): string {
   const sign = lakhs < 0 ? '−' : '';
   const size = Math.abs(lakhs);
