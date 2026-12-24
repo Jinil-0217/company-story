@@ -374,3 +374,9 @@ footer, :root[data-theme='dark'] footer { background: #0c0c0d; color: #c9c9cc; b
   .chart svg text { font-size: 9px; }
   .chart svg .bar.selected .year { font-size: 8.5px; }
 }
+
+/* no dead space between the two pictures and the story; chart starts level with the chapter */
+.insights { margin-bottom: 0; }
+.insights .card { padding-bottom: 8px; }
+.book { margin-top: 20px; }
+.spread .chart { justify-content: flex-start; }

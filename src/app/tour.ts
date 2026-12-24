@@ -60,6 +60,8 @@ export class Tour {
   private watch: ReturnType<typeof setInterval> | undefined;
   speech: SpeechSynthesisUtterance | null = null;
   private turn = 0; // lets us ignore a voice that finishes after we have moved on
+  private remaining: string[] = []; // sentences of this step still to be read
+  private spot = 0; // where the current word starts in the first of them
 
   constructor() {
     this.loadVoices();
@@ -96,23 +98,23 @@ export class Tour {
   togglePause() {
     this.paused.set(!this.paused());
     if (this.paused()) this.silence();
-    else this.play();
+    else this.resume();
   }
 
   toggleVoice() {
     this.voice.set(!this.voice());
-    if (!this.paused()) this.play();
+    if (!this.paused()) this.resume();
   }
 
   setSpeed(speed: number) {
     this.speed.set(speed);
-    if (!this.paused()) this.play(); // say the step again at the new speed
+    if (!this.paused()) this.resume();
   }
 
   setVoice(event: Event) {
     this.chosen.set((event.target as HTMLSelectElement).value);
     this.voice.set(true);
-    if (!this.paused()) this.play();
+    if (!this.paused()) this.resume();
   }
 
   private loadVoices() {
@@ -136,34 +138,37 @@ export class Tour {
     if (!step) return;
     if (step.year !== null) this.year.set(step.year);
     document.querySelector(TARGETS[step.target])?.scrollIntoView({ block: 'start' });
+    this.remaining = sentences(step.text).map(spoken);
+    this.spot = 0;
     if (this.paused()) this.silence();
-    else this.play();
+    else this.resume();
   }
 
-  // Reads the step aloud and moves on only after the voice has finished
-  private play() {
+  // Carries on from the last word reached, and moves on only when the step is finished
+  private resume() {
     this.silence();
-    const step = this.current();
-    if (!step) return;
-    const turn = this.turn;
+    const [first, ...rest] = this.remaining;
+    const queue = first === undefined ? [] : [first.slice(this.spot), ...rest];
 
     if (this.voice() && 'speechSynthesis' in window) {
-      this.say(sentences(step.text), turn);
+      this.say(queue, this.turn);
     } else {
-      const readingTime = Math.max(4000, step.text.length * 60) / this.speed();
+      const readingTime = Math.max(4000, queue.join(' ').length * 60) / this.speed();
       this.timer = setTimeout(() => this.next(), readingTime);
     }
   }
 
   private say(queue: string[], turn: number) {
     if (turn !== this.turn) return; // the reader has moved on
+    this.remaining = queue;
+    this.spot = 0;
     const line = queue[0];
     if (line === undefined) {
       this.timer = setTimeout(() => this.next(), 900);
       return;
     }
 
-    const speech = new SpeechSynthesisUtterance(spoken(line));
+    const speech = new SpeechSynthesisUtterance(line);
     const picked = this.voices().find((v) => v.voiceURI === this.chosen());
     if (picked) speech.voice = picked;
     speech.lang = picked?.lang ?? 'en-IN';
@@ -179,6 +184,10 @@ export class Tour {
     };
     speech.onend = finished;
     speech.onerror = finished;
+    // Many voices report each word as they reach it; some do not
+    speech.onboundary = (event) => {
+      if (turn === this.turn) this.spot = event.charIndex;
+    };
 
     // Some browsers forget to report the end. This checks, but never interrupts.
     this.watch = setInterval(() => {
