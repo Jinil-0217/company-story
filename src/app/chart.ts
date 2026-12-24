@@ -37,6 +37,10 @@ const HEIGHT = 120;
                   {{ bar.text }}
                 </text>
               }
+              @if (highlight().includes(bar.year)) {
+                <rect class="pill" [attr.x]="bar.x + slot() * 0.08 + '%'" [attr.width]="slot() * 0.84 + '%'"
+                      [attr.y]="height - 20" height="19" rx="6" />
+              }
               <text class="year" [attr.x]="bar.middle + '%'" [attr.y]="height - 6">{{ bar.short }}</text>
             </g>
           }

@@ -163,3 +163,17 @@ export function summaryText(story: Story): string {
   lines.push('', 'Based only on the filings in this file. Not an audit.');
   return lines.join('\n');
 }
+
+// Out of every ₹100 of revenue, how many rupees were kept (negative means overspent)
+export function keptPer100(revenue: number, profit: number): number | null {
+  return revenue > 0 ? Math.round((profit / revenue) * 1000) / 10 : null;
+}
+
+// Which yearly filings are in the file
+export function filingRecord(story: Story) {
+  return story.years.map((y) => ({
+    year: y.year,
+    accounts: y.accounts !== null,
+    annualReturn: y.events.some((e) => e.form === 'Annual return'),
+  }));
+}

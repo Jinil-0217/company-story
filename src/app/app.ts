@@ -5,6 +5,7 @@ import { StoryView } from './story-view';
 import { Measure } from './story';
 import { DataChecks } from './data-checks';
 import { Actions } from './actions';
+import { Insights } from './insights';
 import { Replay } from './replay';
 import { ThemeToggle } from './theme-toggle';
 
@@ -12,7 +13,7 @@ const MAX_FILE_BYTES = 2_000_000;
 
 @Component({
   selector: 'app-root',
-  imports: [Health, StoryView, DataChecks, Actions, Replay, ThemeToggle],
+  imports: [Health, StoryView, DataChecks, Actions, Replay, ThemeToggle, Insights],
   template: `
     <header>
       <p class="brand">Company story</p>
@@ -35,6 +36,7 @@ const MAX_FILE_BYTES = 2_000_000;
       } @else if (story(); as story) {
         <app-replay [story]="story" />
         <app-health [story]="story" (ask)="answer($event)" />
+        <app-insights [story]="story" />
         <app-story [story]="story" [(measure)]="measure" (showIssue)="openChecks($event)" />
         <app-actions [story]="story" />
         <button type="button" class="button" (click)="openChecks()">What we fixed or could not verify</button>

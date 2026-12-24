@@ -10,7 +10,7 @@ Unzip the folder, open a terminal inside `story`, then run:
 ```bash
 node -v          # should print v22.something
 npm install      # downloads Angular, takes a few minutes
-npm test         # 11 tests should pass
+npm test         # 13 tests should pass
 npm start        # open http://localhost:4200
 ```
 
@@ -57,6 +57,7 @@ git push
 | `src/app/story.ts` | Rules for the health answers and chapters |
 | `src/app/replay.ts` | Opening screen: play or tap through the years |
 | `src/app/health.ts` | Four quick answers |
+| `src/app/insights.ts` | ₹100 picture and filing record |
 | `src/app/theme-toggle.ts` | Dark mode |
 | `src/app/ripple.ts` | Button press effect |
 | `src/app/actions.ts` | What to ask next, and copy summary |

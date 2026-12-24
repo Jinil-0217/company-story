@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanFilings } from './clean-filings';
-import { healthCheck, makeChapters, questionsToAsk, summaryText } from './story';
+import { filingRecord, healthCheck, keptPer100, makeChapters, questionsToAsk, summaryText } from './story';
 
 function load(text: string) {
   const result = cleanFilings(text, new Date('2026-12-24'));
@@ -38,4 +38,16 @@ test('lists what to ask next', () => {
 
 test('gives each chapter a mood', () => {
   assert.deepEqual(makeChapters(story).map((c) => c.mood), ['bad', 'good', 'bad', 'grey', 'good', 'grey']);
+});
+
+test('works out what was kept from each 100 rupees', () => {
+  assert.equal(keptPer100(1124.6, 102.3), 9.1);
+  assert.equal(keptPer100(198.3, -22.6), -11.4);
+  assert.equal(keptPer100(0, -5), null);
+});
+
+test('records which filings are present', () => {
+  const record = filingRecord(story);
+  assert.equal(record.filter((r) => !r.accounts).length, 2);
+  assert.equal(record.filter((r) => r.annualReturn).length, 3);
 });
