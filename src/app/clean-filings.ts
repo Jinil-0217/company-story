@@ -24,6 +24,7 @@ export interface Issue {
 
 export interface StoryEvent {
   id: string;
+  form: string;
   filed: string;
   text: string;
 }
@@ -280,7 +281,7 @@ export function cleanFilings(text: string, today: Date = new Date()): Result {
     const sentence = describe(filing);
     if (!sentence) continue;
     const year = readYear(filing.data['financial_year']) ?? yearOfDate(filing.date);
-    getYear(year).events.push({ id: filing.id, filed: filing.date, text: sentence });
+    getYear(year).events.push({ id: filing.id, form: filing.form, filed: filing.date, text: sentence });
   }
   years.forEach((y) => y.events.sort((a, b) => a.filed.localeCompare(b.filed)));
 

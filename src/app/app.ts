@@ -1,15 +1,15 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, ElementRef, signal, viewChild } from '@angular/core';
 import { cleanFilings, Story } from './clean-filings';
-import { Summary } from './summary';
-import { Chart } from './chart';
-import { Timeline } from './timeline';
+import { Health } from './health';
+import { StoryView } from './story-view';
+import { Measure } from './story';
 import { DataChecks } from './data-checks';
 
 const MAX_FILE_BYTES = 2_000_000;
 
 @Component({
   selector: 'app-root',
-  imports: [Summary, Chart, Timeline, DataChecks],
+  imports: [Health, StoryView, DataChecks],
   template: `
     <header>
       <p class="brand">Company story</p>
@@ -27,16 +27,20 @@ const MAX_FILE_BYTES = 2_000_000;
           <button type="button" class="button" (click)="loadSample()">Back to the sample company</button>
         </section>
       } @else if (story(); as story) {
-        <app-summary [story]="story" (showIssue)="goToIssue($event)" />
-        @if (story.accounts.length) {
-          <app-chart [story]="story" [selected]="selected()" (pick)="goToYear($event)" />
-        }
-        <app-timeline [years]="story.years" [selected]="selected()" (showIssue)="goToIssue($event)" />
-        <app-data-checks [story]="story" />
+        <app-health [story]="story" (ask)="answer($event)" />
+        <app-story [story]="story" [(measure)]="measure" (showIssue)="openChecks($event)" />
+        <button type="button" class="button" (click)="openChecks()">What we fixed or could not verify</button>
       } @else {
         <p class="card">Loading the filings…</p>
       }
     </main>
+
+    <dialog #panel aria-label="Data checks">
+      <form method="dialog"><button class="button">Close</button></form>
+      @if (story(); as story) {
+        <app-data-checks [story]="story" />
+      }
+    </dialog>
 
     <footer>Built from the filings listed in the file. The company and figures in the sample are made up.</footer>
   `,
@@ -44,7 +48,8 @@ const MAX_FILE_BYTES = 2_000_000;
 export class App {
   private text = signal<string | null>(null);
   private readError = signal('');
-  selected = signal<number | null>(null);
+  measure = signal<Measure>('Revenue');
+  private panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
 
   private result = computed(() => {
     const text = this.text();
@@ -67,7 +72,6 @@ export class App {
 
   async loadSample() {
     this.readError.set('');
-    this.selected.set(null);
     try {
       const response = await fetch('filings.json');
       if (!response.ok) throw new Error();
@@ -82,7 +86,6 @@ export class App {
     const file = input.files?.[0];
     input.value = ''; // lets the same file be picked again
     if (!file) return;
-    this.selected.set(null);
     if (file.size > MAX_FILE_BYTES) {
       this.readError.set('This file is larger than 2 MB, which is too big to show here.');
       return;
@@ -91,13 +94,18 @@ export class App {
     this.text.set(await file.text());
   }
 
-  goToYear(year: number) {
-    this.selected.set(year);
-    // wait for the timeline to redraw before scrolling
-    setTimeout(() => document.getElementById('year-' + year)?.scrollIntoView({ block: 'start' }));
+  // A health answer either opens the checks or shows the matching chart
+  answer(opens: Measure | 'checks') {
+    if (opens === 'checks') {
+      this.openChecks();
+      return;
+    }
+    this.measure.set(opens);
+    document.getElementById('story')?.scrollIntoView();
   }
 
-  goToIssue(key: string) {
-    document.getElementById('issue-' + key)?.scrollIntoView({ block: 'start' });
+  openChecks(key?: string) {
+    this.panel().nativeElement.showModal();
+    if (key) document.getElementById('issue-' + key)?.scrollIntoView();
   }
 }

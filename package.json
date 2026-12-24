@@ -5,7 +5,7 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
-    "test": "tsx --test src/app/clean-filings.test.ts"
+    "test": "tsx --test src/app/clean-filings.test.ts src/app/story.test.ts"
   },
   "dependencies": {
     "@angular/common": "^21.0.0",

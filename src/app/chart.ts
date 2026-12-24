@@ -1,16 +1,14 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { formatMoney, fyLabel, Story } from './clean-filings';
-
-type Measure = 'Revenue' | 'Profit' | 'Margin';
+import { Measure } from './story';
 
 const TOP = 24;
-const HEIGHT = 170;
+const HEIGHT = 120;
 
 @Component({
   selector: 'app-chart',
   template: `
-    <section class="card">
-      <h2>Revenue and profit</h2>
+    <div class="card chart">
       <div class="tabs">
         @for (option of options; track option) {
           <button type="button" [attr.aria-pressed]="measure() === option" (click)="measure.set(option)">
@@ -18,15 +16,15 @@ const HEIGHT = 170;
           </button>
         }
       </div>
-      <p class="muted">{{ measure() === 'Margin' ? 'Profit as % of revenue' : '₹ lakh' }}. Tap a year for its story.</p>
+      <p class="muted">{{ measure() === 'Margin' ? 'Profit as % of revenue' : measure() + ', ₹ lakh' }}</p>
 
       <div class="scroll">
-        <svg width="100%" [attr.height]="height" [style.min-width.px]="bars().length * 44">
+        <svg width="100%" [attr.height]="height" [style.min-width.px]="bars().length * 30">
           <line x1="0" x2="100%" [attr.y1]="zero()" [attr.y2]="zero()" class="axis" />
           @for (bar of bars(); track bar.year) {
             <g class="bar" role="button" tabindex="0"
                [attr.aria-label]="bar.description"
-               [class.selected]="selected() === bar.year"
+               [class.selected]="highlight().includes(bar.year)"
                (click)="pick.emit(bar.year)" (keydown.enter)="pick.emit(bar.year)">
               <rect class="hit" [attr.x]="bar.x + '%'" y="0" [attr.width]="slot() + '%'" [attr.height]="height" />
               @if (bar.value === null) {
@@ -44,17 +42,17 @@ const HEIGHT = 170;
           }
         </svg>
       </div>
-      <p class="muted">Striped bar: our assumption. “none”: no accounts in the file. Years are the start of each financial year.</p>
-    </section>
+      <p class="muted note">Dashed bar: assumed. ’19 means FY 2019-20.</p>
+    </div>
   `,
 })
 export class Chart {
   story = input.required<Story>();
-  selected = input<number | null>(null);
+  highlight = input<number[]>([]);
   pick = output<number>();
 
   options: Measure[] = ['Revenue', 'Profit', 'Margin'];
-  measure = signal<Measure>('Revenue');
+  measure = model<Measure>('Revenue');
   height = TOP + HEIGHT + 46;
 
   // One point for each year, including years with no accounts

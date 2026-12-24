@@ -10,7 +10,7 @@ Unzip the folder, open a terminal inside `story`, then run:
 ```bash
 node -v          # should print v22.something
 npm install      # downloads Angular, takes a few minutes
-npm test         # 6 tests should pass
+npm test         # 9 tests should pass
 npm start        # open http://localhost:4200
 ```
 
@@ -54,9 +54,10 @@ git push
 |---|---|
 | `src/app/clean-filings.ts` | Reads, cleans and checks the data |
 | `src/app/app.ts` | Loads the file and connects the parts |
-| `src/app/summary.ts` | Verdict and key numbers |
+| `src/app/story.ts` | Rules for the health answers and chapters |
+| `src/app/health.ts` | First screen: four answers |
+| `src/app/story-view.ts` | Chapters you scroll through |
 | `src/app/chart.ts` | Hand-built SVG chart |
-| `src/app/timeline.ts` | Year-by-year story |
 | `src/app/data-checks.ts` | Problems found, and filed vs cleaned numbers |
 
 ## Choices we made
