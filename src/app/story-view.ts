@@ -1,53 +1,51 @@
-import { Component, computed, ElementRef, inject, input, linkedSignal, model, output } from '@angular/core';
-import { formatDate, Story, Year } from './clean-filings';
-import { Chapter, makeChapters, Measure } from './story';
+import { Component, computed, input, model, output } from '@angular/core';
+import { formatDate, Story } from './clean-filings';
+import { makeChapters, Measure } from './story';
 import { Chart } from './chart';
 
-const MAX_CHAPTERS = 8;
-
-// Chapters you scroll through, with a chart that stays on screen
+// One chapter at a time, next to the chart. The selected year decides which chapter shows.
 @Component({
   selector: 'app-story',
   imports: [Chart],
-  host: {
-    '(window:scroll)': 'onScroll()',
-    // the reader taking over the scrolling releases the tapped year
-    '(window:wheel)': 'release()',
-    '(window:touchmove)': 'release()',
-    '(window:mousedown)': 'release()',
-  },
   template: `
-    <section class="story" id="story">
-      @if (story().accounts.length) {
-        <div class="stage">
-          <app-chart [story]="story()" [highlight]="highlight()" [(measure)]="measure" (pick)="goToYear($event)" />
-        </div>
-      }
+    <section class="book" id="story">
+      <h2>The story, chapter by chapter</h2>
 
-      <div class="chapters">
-        @if (hidden() > 0) {
-          <button type="button" class="button" (click)="showAll.set(true)">Show {{ hidden() }} earlier chapters</button>
+      <div class="chapterbar">
+        @for (item of chapters(); track $index) {
+          <button type="button" [attr.aria-pressed]="index() === $index" (click)="open($index)">
+            {{ item.title }}
+          </button>
         }
-        @for (chapter of visible(); track chapter.period + chapter.title; let i = $index) {
-          <article class="chapter" [attr.data-mood]="chapter.mood" [class.active]="active() === i">
-            <p class="period">{{ chapter.period }}</p>
-            <h2>{{ chapter.title }}</h2>
-            <p class="lead">{{ chapter.summary }}</p>
+      </div>
+
+      <div class="spread" [class.nochart]="!story().accounts.length">
+        @if (chapter(); as now) {
+          <article class="page" [attr.data-mood]="now.mood" aria-live="polite">
+            <p class="period">{{ now.period }}</p>
+            <h3>{{ now.title }}</h3>
+            <p class="lead">{{ now.summary }}</p>
 
             <ul>
-              @for (event of events(chapter); track $index) {
+              @for (event of events(); track $index) {
                 <li>{{ event.text }} <span class="muted">{{ date(event.filed) }}</span></li>
               }
             </ul>
 
-            @for (item of chapter.years; track item.year) {
-              @for (issue of item.issues; track issue.key) {
-                @if (issue.key !== 'no-returns') {
-                  <button type="button" class="flag" (click)="showIssue.emit(issue.key)">⚠ {{ issue.title }}</button>
-                }
-              }
+            @for (issue of issues(); track issue.key) {
+              <button type="button" class="flag" (click)="showIssue.emit(issue.key)">⚠ {{ issue.title }}</button>
             }
+
+            <div class="turn">
+              <button type="button" [disabled]="index() === 0" (click)="open(index() - 1)">Previous</button>
+              <span class="muted">{{ index() + 1 }} of {{ chapters().length }}</span>
+              <button type="button" [disabled]="index() === chapters().length - 1" (click)="open(index() + 1)">Next</button>
+            </div>
           </article>
+        }
+
+        @if (story().accounts.length) {
+          <app-chart [story]="story()" [highlight]="highlight()" [(measure)]="measure" (pick)="year.set($event)" />
         }
       </div>
     </section>
@@ -55,66 +53,34 @@ const MAX_CHAPTERS = 8;
 })
 export class StoryView {
   story = input.required<Story>();
+  year = model.required<number>();
   measure = model<Measure>('Revenue');
   showIssue = output<string>();
-
-  private page = inject<ElementRef<HTMLElement>>(ElementRef);
-
   date = formatDate;
 
-  year = model.required<number>();
-  // true after a tap on the chart, until the reader scrolls
-  locked = linkedSignal<boolean>(() => this.story() === null);
+  chapters = computed(() => makeChapters(this.story()));
 
-  private chapters = computed(() => makeChapters(this.story()));
+  // the chapter that contains the selected year
+  index = computed(() => {
+    const found = this.chapters().findIndex((c) => c.years.some((y) => y.year === this.year()));
+    return Math.max(found, 0);
+  });
+  chapter = computed(() => this.chapters()[this.index()]);
+  highlight = computed(() => this.chapter()?.years.map((y) => y.year) ?? []);
 
-  // Both reset when another file is opened
-  showAll = linkedSignal(() => this.story() === null);
-  active = linkedSignal<number>(() => (this.story() ? 0 : -1));
+  // annual returns are routine, so they are left out of the story
+  events = computed(() =>
+    (this.chapter()?.years ?? []).flatMap((y) => y.events).filter((e) => e.form !== 'Annual return'),
+  );
 
-  visible = computed(() => (this.showAll() ? this.chapters() : this.chapters().slice(-MAX_CHAPTERS)));
-  hidden = computed(() => this.chapters().length - this.visible().length);
-  activeYears = computed(() => this.visible()[this.active()]?.years.map((y: Year) => y.year) ?? []);
-
-  // a tapped year is highlighted alone; while scrolling, the whole chapter is
-  highlight = computed(() => {
-    return this.locked() ? [this.year()] : this.activeYears();
+  // each problem once, even if it touches several years of the chapter
+  issues = computed(() => {
+    const all = (this.chapter()?.years ?? []).flatMap((y) => y.issues).filter((i) => i.key !== 'no-returns');
+    return all.filter((issue, at) => all.findIndex((other) => other.key === issue.key) === at);
   });
 
-  release() {
-    this.locked.set(false);
-  }
-
-  events(chapter: Chapter) {
-    // annual returns are routine, so they are left out of the story
-    return chapter.years.flatMap((y) => y.events).filter((e) => e.form !== 'Annual return');
-  }
-
-  // The active chapter is the last one whose top has reached the reading line,
-  // which sits just below where a tapped chapter comes to rest
-  onScroll() {
-    if (this.locked()) return; // keep the tapped year while the page moves to it
-    let current = 0;
-    this.articles().forEach((article, index) => {
-      const line = parseFloat(getComputedStyle(article).scrollMarginTop) + 40;
-      if (article.getBoundingClientRect().top <= line) current = index;
-    });
-    this.active.set(current);
-  }
-
-  goToYear(year: number) {
-    const has = (chapter: Chapter) => chapter.years.some((y) => y.year === year);
-    if (!this.visible().some(has)) this.showAll.set(true);
-    this.year.set(year);
-    this.locked.set(true);
-    setTimeout(() => {
-      const index = this.visible().findIndex(has);
-      this.active.set(index);
-      this.articles()[index]?.scrollIntoView({ block: 'start' });
-    });
-  }
-
-  private articles(): HTMLElement[] {
-    return Array.from(this.page.nativeElement.querySelectorAll<HTMLElement>('.chapter'));
+  open(index: number) {
+    const chapter = this.chapters()[index];
+    if (chapter) this.year.set(chapter.years[0].year);
   }
 }

@@ -346,3 +346,31 @@ footer, :root[data-theme='dark'] footer { background: #0c0c0d; color: #c9c9cc; b
 .chapter.active { border-top-color: var(--mood); border-right-color: var(--mood); border-bottom-color: var(--mood); border-left-color: var(--mood); }
 .hint { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .flag { border: 1.5px solid var(--warn); background: var(--surface); }
+
+/* ---- the story: one chapter beside the chart, equal tops and heights ---- */
+.book { margin: 40px 0 32px; }
+.chapterbar { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; }
+.chapterbar button { flex: none; }
+.chapterbar button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.spread { display: grid; gap: 16px; align-items: stretch; }
+.spread app-chart { display: grid; min-width: 0; }
+.spread .chart { margin: 0; min-width: 0; }
+.page { --mood: var(--muted); display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 20px; border: 1.5px solid var(--edge); border-top: 4px solid var(--mood); border-radius: 12px; background: var(--surface); }
+.page[data-mood='good'] { --mood: var(--good); }
+.page[data-mood='bad'] { --mood: var(--bad); }
+.page h3 { font-size: 32px; line-height: 1.1; color: var(--mood); margin-bottom: 8px; }
+.page ul { padding-left: 18px; }
+.page li { margin-bottom: 8px; }
+.page li span { display: block; }
+.turn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; margin-top: auto; padding-top: 16px; }
+.turn button:disabled { opacity: .4; cursor: default; }
+@media (min-width: 800px) {
+  .spread { grid-template-columns: 1fr 1.15fr; min-height: 440px; }
+  .spread.nochart { grid-template-columns: 1fr; }
+}
+.spread .chart { display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 500px) {
+  .spread .chart { padding: 10px 6px; }
+  .chart svg text { font-size: 9px; }
+  .chart svg .bar.selected .year { font-size: 8.5px; }
+}
