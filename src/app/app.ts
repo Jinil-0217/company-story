@@ -43,11 +43,13 @@ const MAX_FILE_BYTES = 2_000_000;
       }
     </main>
 
-    <dialog #panel aria-label="Data checks">
+    <dialog #panel aria-label="Data checks" (click)="closeOnOutside($event)">
+      <div class="sheet">
       <form method="dialog"><button class="button">Close</button></form>
       @if (story(); as story) {
         <app-data-checks [story]="story" />
       }
+      </div>
     </dialog>
 
     <footer>Built from the filings listed in the file. The company and figures in the sample are made up.</footer>
@@ -110,6 +112,11 @@ export class App {
     }
     this.measure.set(opens);
     document.getElementById('story')?.scrollIntoView();
+  }
+
+  closeOnOutside(event: MouseEvent) {
+    const dialog = this.panel().nativeElement;
+    if (event.target === dialog) dialog.close();
   }
 
   openChecks(key?: string) {

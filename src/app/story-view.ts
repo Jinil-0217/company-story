@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, ElementRef, inject, input, linkedSignal, model, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, linkedSignal, model, output } from '@angular/core';
 import { formatDate, formatMoney, fyLabel, Story, Year } from './clean-filings';
 import { Chapter, makeChapters, Measure } from './story';
 import { Chart } from './chart';
@@ -69,17 +69,6 @@ export class StoryView {
   date = formatDate;
   abs = Math.abs;
 
-  private reading = signal(false); // true once the chapters are on screen
-
-  constructor() {
-    // the page background follows the mood of the chapter being read
-    effect(() => {
-      const mood = this.reading() ? this.visible()[this.active()]?.mood : undefined;
-      document.body.dataset['mood'] = mood ?? 'plain';
-    });
-    inject(DestroyRef).onDestroy(() => delete document.body.dataset['mood']);
-  }
-
   private chapters = computed(() => makeChapters(this.story()));
 
   // Both reset when another file is opened
@@ -98,8 +87,6 @@ export class StoryView {
   // The active chapter is the last one whose top has passed 60% of the screen
   onScroll() {
     let current = 0;
-    const first = this.articles()[0];
-    this.reading.set(!!first && first.getBoundingClientRect().top < window.innerHeight * 0.6);
     this.articles().forEach((article, index) => {
       if (article.getBoundingClientRect().top < window.innerHeight * 0.6) current = index;
     });
