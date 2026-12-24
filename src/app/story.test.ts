@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cleanFilings, shortFy } from './clean-filings';
-import { filingRecord, healthCheck, keptPer100, makeChapters, questionsToAsk, summaryText, tourSteps } from './story';
+import { filingRecord, healthCheck, keptPer100, makeChapters, questionsToAsk, summaryText, tourSteps, sentences } from './story';
 
 function load(text: string) {
   const result = cleanFilings(text, new Date('2026-12-24'));
@@ -62,4 +62,10 @@ test('builds a tour with one step for each year', () => {
   assert.equal(steps.length, story.years.length + 3);
   assert.match(steps[4].text, /FY 2019-20\. Revenue was ₹198\.3 lakh, with a loss of ₹22\.6 lakh/);
   assert.match(steps[5].text, /no accounts/);
+});
+
+test('splits a step into sentences without breaking decimals', () => {
+  assert.deepEqual(sentences('FY 2019-20. Revenue was ₹198.3 lakh. Done.'), [
+    'FY 2019-20.', 'Revenue was ₹198.3 lakh.', 'Done.',
+  ]);
 });

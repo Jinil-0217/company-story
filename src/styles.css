@@ -297,3 +297,42 @@ footer { background: #0b0e14; color: #c3cad6; box-shadow: 0 0 0 100vmax #0b0e14;
 .voicebar button[aria-pressed='true'] { background: #ffc933; color: #111216; border-color: #ffc933; }
 .voicebar label { display: flex; align-items: center; gap: 6px; }
 .voicebar select { min-height: 36px; max-width: 190px; font: inherit; }
+
+/* ---- final look: light follows FileSure's careers page, dark is neutral charcoal ---- */
+:root {
+  --ink: #192839;
+  --muted: #6b6f7b;
+  --line: #e7e7ea;
+  --accent: #8f429f;
+  --orchid: #a961b8;
+  --soft: #fafafa;
+  --warn-bg: #fff6ec;
+  --warn-line: #f3e3d3;
+}
+:root[data-theme='dark'] {
+  --paper: #111111;
+  --surface: #1a1a1a;
+  --soft: #1a1a1a;
+  --ink: #f2f2f2;
+  --muted: #a8a8a8;
+  --line: #313131;
+  --warn-bg: #1f1c18;
+  --warn-line: #3d352a;
+}
+.button, button { border-radius: 12px; }
+.primary, .play, .primary.start { background: var(--orchid); border-color: var(--orchid); color: #fff; }
+:root[data-theme='dark'] :is(.primary, .play, .primary.start) { color: #111111; }
+.insights .card:first-child { border-top: 1px solid var(--line); }
+.chart { background: var(--soft); }
+
+/* the chapter being read: a cream callout, dark text on a light ground */
+.chapter.active { background: var(--warn-bg); color: var(--ink); border-left-color: var(--orchid); }
+.chapter.active h2 { color: var(--mood); }
+.chapter.active .period, .chapter.active .muted { color: var(--muted); }
+
+.caption, :root[data-theme='dark'] .caption { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid var(--orchid); }
+.caption .muted, :root[data-theme='dark'] .caption .muted { color: var(--muted); }
+.caption button, :root[data-theme='dark'] .caption button { color: var(--ink); border-color: var(--line); }
+.voicebar button[aria-pressed='true'], .caption .voicebar button[aria-pressed='true'] { background: var(--orchid); border-color: var(--orchid); color: #fff; }
+.voicebar select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+footer, :root[data-theme='dark'] footer { background: #0c0c0d; color: #c9c9cc; box-shadow: 0 0 0 100vmax #0c0c0d; }

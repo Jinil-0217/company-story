@@ -59,7 +59,6 @@ git push
 | `src/app/health.ts` | Four quick answers |
 | `src/app/insights.ts` | ₹100 picture and filing record |
 | `src/app/tour.ts` | Guided walk-through with captions and voice |
-| `src/poster.css` | The poster design, on top of `styles.css` |
 | `src/app/theme-toggle.ts` | Dark mode |
 | `src/app/ripple.ts` | Button press effect |
 | `src/app/actions.ts` | What to ask next, and copy summary |

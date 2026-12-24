@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, effect, inject, input, model, signal, untracked } from '@angular/core';
 import { Story } from './clean-filings';
-import { tourSteps } from './story';
+import { sentences, tourSteps } from './story';
 
 const TARGETS = { top: '.replay', filings: '.insights', next: '.next' };
 
@@ -57,6 +57,8 @@ export class Tour {
   chosen = signal(''); // empty means the browser's own choice
 
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private watch: ReturnType<typeof setInterval> | undefined;
+  speech: SpeechSynthesisUtterance | null = null;
   private turn = 0; // lets us ignore a voice that finishes after we have moved on
 
   constructor() {
@@ -138,38 +140,60 @@ export class Tour {
     else this.play();
   }
 
-  // Speaks the step and moves on when it finishes, or after a reading pause
+  // Reads the step aloud and moves on only after the voice has finished
   private play() {
     this.silence();
     const step = this.current();
     if (!step) return;
     const turn = this.turn;
-    const advance = () => {
-      if (turn === this.turn) this.next();
-    };
 
     if (this.voice() && 'speechSynthesis' in window) {
-      const speech = new SpeechSynthesisUtterance(spoken(step.text));
-      speech.lang = 'en-IN';
-      const picked = this.voices().find((v) => v.voiceURI === this.chosen());
-      if (picked) {
-        speech.voice = picked;
-        speech.lang = picked.lang;
-      }
-      speech.rate = this.speed();
-      speech.onend = () => {
-        if (turn === this.turn) this.timer = setTimeout(advance, 700);
-      };
-      window.speechSynthesis.speak(speech);
-      this.timer = setTimeout(advance, 4000 + (step.text.length * 110) / this.speed()); // in case the voice never ends
+      this.say(sentences(step.text), turn);
     } else {
-      this.timer = setTimeout(advance, Math.max(4000, step.text.length * 60) / this.speed());
+      const readingTime = Math.max(4000, step.text.length * 60) / this.speed();
+      this.timer = setTimeout(() => this.next(), readingTime);
     }
+  }
+
+  private say(queue: string[], turn: number) {
+    if (turn !== this.turn) return; // the reader has moved on
+    const line = queue[0];
+    if (line === undefined) {
+      this.timer = setTimeout(() => this.next(), 900);
+      return;
+    }
+
+    const speech = new SpeechSynthesisUtterance(spoken(line));
+    const picked = this.voices().find((v) => v.voiceURI === this.chosen());
+    if (picked) speech.voice = picked;
+    speech.lang = picked?.lang ?? 'en-IN';
+    speech.rate = this.speed();
+
+    let done = false;
+    let quietSeconds = 0;
+    const finished = () => {
+      if (done || turn !== this.turn) return;
+      done = true;
+      clearInterval(this.watch);
+      this.say(queue.slice(1), turn);
+    };
+    speech.onend = finished;
+    speech.onerror = finished;
+
+    // Some browsers forget to report the end. This checks, but never interrupts.
+    this.watch = setInterval(() => {
+      quietSeconds = window.speechSynthesis.speaking ? 0 : quietSeconds + 1;
+      if (quietSeconds >= 3) finished();
+    }, 1000);
+
+    this.speech = speech; // keeping a reference stops the browser discarding it early
+    window.speechSynthesis.speak(speech);
   }
 
   private silence() {
     this.turn++;
     clearTimeout(this.timer);
+    clearInterval(this.watch);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }
 }

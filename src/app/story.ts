@@ -227,3 +227,9 @@ export function tourSteps(story: Story): TourStep[] {
   });
   return steps;
 }
+
+// Voices are more reliable with one sentence at a time.
+// A full stop counts only when a space follows, so 214.7 stays whole.
+export function sentences(text: string): string[] {
+  return text.split(/(?<=[.?!])\s+/).filter((part) => part.trim() !== '');
+}
