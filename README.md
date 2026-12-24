@@ -55,7 +55,10 @@ git push
 | `src/app/clean-filings.ts` | Reads, cleans and checks the data |
 | `src/app/app.ts` | Loads the file and connects the parts |
 | `src/app/story.ts` | Rules for the health answers and chapters |
-| `src/app/health.ts` | First screen: four answers |
+| `src/app/replay.ts` | Opening screen: play or tap through the years |
+| `src/app/health.ts` | Four quick answers |
+| `src/app/theme-toggle.ts` | Dark mode |
+| `src/app/ripple.ts` | Button press effect |
 | `src/app/actions.ts` | What to ask next, and copy summary |
 | `src/app/count-up.ts` | Counting numbers |
 | `src/app/story-view.ts` | Chapters you scroll through |

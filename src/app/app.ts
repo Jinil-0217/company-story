@@ -5,19 +5,24 @@ import { StoryView } from './story-view';
 import { Measure } from './story';
 import { DataChecks } from './data-checks';
 import { Actions } from './actions';
+import { Replay } from './replay';
+import { ThemeToggle } from './theme-toggle';
 
 const MAX_FILE_BYTES = 2_000_000;
 
 @Component({
   selector: 'app-root',
-  imports: [Health, StoryView, DataChecks, Actions],
+  imports: [Health, StoryView, DataChecks, Actions, Replay, ThemeToggle],
   template: `
     <header>
       <p class="brand">Company story</p>
+      <div class="tools">
+      <app-theme-toggle />
       <label class="button">
         Open another file
         <input type="file" accept=".json,application/json" (change)="openFile($event)" />
       </label>
+      </div>
     </header>
 
     <main>
@@ -28,6 +33,7 @@ const MAX_FILE_BYTES = 2_000_000;
           <button type="button" class="button" (click)="loadSample()">Back to the sample company</button>
         </section>
       } @else if (story(); as story) {
+        <app-replay [story]="story" />
         <app-health [story]="story" (ask)="answer($event)" />
         <app-story [story]="story" [(measure)]="measure" (showIssue)="openChecks($event)" />
         <app-actions [story]="story" />

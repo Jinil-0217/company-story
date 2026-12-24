@@ -23,7 +23,7 @@ const MAX_CHAPTERS = 8;
           <button type="button" class="button" (click)="showAll.set(true)">Show {{ hidden() }} earlier chapters</button>
         }
         @for (chapter of visible(); track chapter.period + chapter.title; let i = $index) {
-          <article class="chapter" [class.active]="active() === i">
+          <article class="chapter" [attr.data-mood]="chapter.mood" [class.active]="active() === i">
             <p class="period">{{ chapter.period }}</p>
             <h2>{{ chapter.title }}</h2>
             <p class="lead">{{ chapter.summary }}</p>
